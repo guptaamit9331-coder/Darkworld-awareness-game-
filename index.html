@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dark World – Scam ya Safe?</title>
+<meta name="claude:search" content="Hindi cyber security awareness game. Player reads 10 real-life messages, calls and links and taps Scam or Safe, gets instant explanation and a final hacker-rank score. Dark hacker-style look, similar to a quiz or swipe game.">
+<style>
+:root{--bg:#07090d;--card:#111722;--tx:#e8f0ff;--mut:#8a97ad;--g:#2dff8a;--r:#ff3b5c;--ac:#2dff8a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;min-height:100vh;display:flex;justify-content:center}
+.w{width:100%;max-width:480px;padding:18px}
+h1{font-family:"Courier New",monospace;color:var(--g);font-size:22px;margin:6px 0;text-align:center;letter-spacing:1px}
+.sub{color:var(--mut);text-align:center;font-size:14px;margin-bottom:16px}
+.bar{height:6px;background:#1c2535;border-radius:4px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;font-family:"Courier New",monospace;font-size:13px;color:var(--mut)}
+.card{background:var(--card);border:1px solid #1f2a3d;border-radius:14px;padding:18px;margin:14px 0}
+.tag{font-size:12px;color:var(--g);font-family:"Courier New",monospace;margin-bottom:8px}
+.msg{font-size:17px;line-height:1.6;white-space:pre-line}
+.btns{display:flex;gap:12px;margin-top:6px}
+button{flex:1;padding:16px;border:0;border-radius:12px;font-size:18px;font-weight:700;cursor:pointer;color:#06080c}
+.b-s{background:var(--r)}.b-ok{background:var(--g)}
+button:disabled{opacity:.35}
+.fb{display:none;margin-top:14px;padding:14px;border-radius:12px;line-height:1.6;font-size:15px}
+.fb.good{background:#0d2a1a;border:1px solid var(--g)}
+.fb.bad{background:#2a0d15;border:1px solid var(--r)}
+.next{background:var(--tx);margin-top:12px;display:none;width:100%}
+.big{font-size:56px;text-align:center;margin:6px 0;font-family:"Courier New",monospace;color:var(--g)}
+.rank{text-align:center;font-size:20px;font-weight:700}
+.sm{color:var(--mut);text-align:center;font-size:14px;margin:8px 0 16px}
+.start{background:var(--g);width:100%}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+const Q=[
+{t:"SMS",m:"Aapka SBI account aaj band ho jayega! Turant KYC update karein: bit.ly/sbi-kyc-now",s:true,e:"Bank kabhi SMS mein short link bhejkar KYC nahi mangta. Yeh phishing hai. Link pe click na karein, bank app ya branch se check karein."},
+{t:"CALL",m:"Caller: Main aapke bank se bol raha hun. Aapke phone pe ek OTP aaya hai, jaldi bataiye warna card block ho jayega.",s:true,e:"OTP kisi ko bhi na batayein, bank ko bhi nahi. Asli bank kabhi OTP nahi mangta."},
+{t:"WHATSAPP",m:"Aapko Amazon se ₹50,000 ka gift mila hai! Sirf 2 log bache hain, abhi claim karein.",s:true,e:"Jaldi karwane ka dabav aur lalach scam ke do bade signal hain. Koi bhi bina wajah paisa nahi deta."},
+{t:"APP",m:"Aap Google Play Store se UPI app download kar rahe ho, developer ka naam: National Payments Corporation of India (verified).",s:false,e:"Official store aur verified developer, yeh safe hai. Phir bhi download se pehle reviews aur download count dekh lein."},
+{t:"UPI",m:"Ek anjaan insaan kehta hai: Maine galti se aapko ₹5,000 bhej diye, ek Collect Request bhej raha hun, accept karke wapas kar do.",s:true,e:"Paisa lene ke liye PIN nahi dalna padta. Collect Request accept karne par aapka paisa jayega. Yeh UPI refund scam hai."},
+{t:"LINK",m:"https://www.sbi.co.in (browser mein address bar mein khud type kiya)",s:false,e:"Official domain khud type karna sabse safe tarika hai. Hamesha spelling check karein, jaise sbi.co.in aur sbl.co.in mein fark hota hai."},
+{t:"EMAIL",m:"From: support@paypa1-security.com\nAapka account suspend hai. Abhi login karein warna delete ho jayega.",s:true,e:"Dhyan se dekhein: paypa1 mein l ki jagah 1 hai. Fake domain aur darr dikhana phishing ki pehchaan hai."},
+{t:"PASSWORD",m:"Aapne sabhi accounts ka password same rakha hai: Amit@123",s:true,e:"Ek leak hua to sab account khatre mein. Har account ka alag, lamba password rakhein aur 2-step verification chalu karein."},
+{t:"WIFI",m:"Railway station pe free WiFi 'Free_Public_WiFi' mila, aap usse connect hokar net banking karne wale ho.",s:true,e:"Public WiFi pe hacker data dekh sakta hai. Banking ke liye apna mobile data use karein."},
+{t:"LOGIN",m:"Aapne Instagram login kiya aur 2-step verification (authenticator app) chalu hai.",s:false,e:"Bahut badhiya! 2FA se password leak hone par bhi hacker andar nahi aa sakta."}
+];
+const R=[[0,"🐣 Newbie – hacker ka favourite shikaar"],[5,"🛡️ Alert User – thoda aur seekhein"],[8,"🕵️ Cyber Defender – bahut accha!"],[10,"👑 Dark World Master – kamaal!"]];
+let i=0,sc=0,done=false;
+const A=document.getElementById("app");
+function intro(){i=0;sc=0;A.innerHTML=`<h1>&gt; DARK WORLD_</h1><div class="sub">Cyber Awareness Game</div><div class="card"><div class="msg">Aapko ${Q.length} situations milengi. Har ek mein batayein: yeh <b style="color:var(--r)">SCAM</b> hai ya <b style="color:var(--g)">SAFE</b>?\n\nSahi jawab pe 1 point. Chalo dekhte hain aap kitne hoshiyar ho!</div></div><button class="start" onclick="show()">▶ Game Shuru Karein</button>`}
+function show(){done=false;const q=Q[i];A.innerHTML=`<h1>&gt; DARK WORLD_</h1><div class="top"><span>Sawal ${i+1}/${Q.length}</span><span>Score: ${sc}</span></div><div class="bar"><i style="width:${i/Q.length*100}%"></i></div><div class="card"><div class="tag">[ ${q.t} ]</div><div class="msg"></div></div><div class="btns"><button class="b-s" id="bs">🚨 SCAM</button><button class="b-ok" id="bo">✅ SAFE</button></div><div class="fb" id="fb"></div><button class="next" id="nx">Aage ➜</button>`;
+A.querySelector(".msg").textContent=q.m;
+document.getElementById("bs").onclick=()=>ans(true);
+document.getElementById("bo").onclick=()=>ans(false);
+document.getElementById("nx").onclick=()=>{i++;i<Q.length?show():end()}}
+function ans(g){if(done)return;done=true;const q=Q[i],ok=g===q.s;if(ok)sc++;
+document.getElementById("bs").disabled=true;document.getElementById("bo").disabled=true;
+const f=document.getElementById("fb");f.className="fb "+(ok?"good":"bad");f.style.display="block";
+f.textContent=(ok?"✅ Sahi! ":"❌ Galat! Sahi jawab: "+(q.s?"SCAM":"SAFE")+". ")+q.e;
+const n=document.getElementById("nx");n.style.display="block";n.textContent=i===Q.length-1?"Result Dekhein ➜":"Aage ➜"}
+function end(){let r=R[0][1];R.forEach(x=>{if(sc>=x[0])r=x[1]});
+A.innerHTML=`<h1>&gt; RESULT_</h1><div class="big">${sc}/${Q.length}</div><div class="rank">${r}</div><div class="sm">Apna score screenshot karke Dark World ko tag karein aur dosto ko challenge dein! 🔥</div><div class="card"><div class="msg">Yaad rakhein:\n• OTP, PIN, password kisi ko nahi\n• Link se pehle sochein\n• 2-step verification ON rakhein\n• Public WiFi pe banking nahi</div></div><button class="start" onclick="intro()">🔄 Phir Se Khelein</button>`}
+intro();
+</script>
+</body>
+</html>
